@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wandaprep Internship — Next.js Signup Flow
 
-## Getting Started
+A small Next.js exercise built during my internship at [Wandaprep](https://wandaprep.com), focused on form handling, validation, and server actions in the Next.js App Router. It implements a signup flow with client-side + server-side validation using Zod and React Hook Form.
 
-First, run the development server:
+## What it does
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Renders a signup screen (`/signup`) collecting name, email, and password
+- Validates input with a shared Zod schema (`signupSchema`) reused on both the form and the server action
+- Submits through a Next.js Server Action (`"use server"`) that checks for a duplicate email and stores the new user
+- Redirects to `/account` on success
+
+The "database" here is intentionally a simple in-memory array (`src/database/store.ts`) — this was scoped as a learning exercise on the signup flow itself, not a persistence layer.
+
+## Tech stack
+
+- **Next.js 15** (App Router, Turbopack) + **React 19**
+- **React Hook Form** + **@hookform/resolvers** for form state and validation wiring
+- **Zod 4** for schema validation, shared between client and server
+- **Tailwind CSS 4** for styling
+- **TypeScript** throughout
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[SignupScreen<br/>src/screens/signup.tsx] -->|react-hook-form + zod| B[Form Submit]
+    B --> C[signup Server Action<br/>src/actions/signup.ts]
+    C --> D[addUser<br/>src/database/helpers.ts]
+    D --> E[(In-memory store<br/>src/database/store.ts)]
+    C -->|redirect| F[/account]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+├── app/
+│   ├── page.tsx           # Home
+│   └── signup/page.tsx    # Signup route
+├── screens/signup.tsx      # Signup screen/UI
+├── components/             # Reusable inputs & buttons
+├── actions/signup.ts        # Server action: validate + persist + redirect
+├── database/                # In-memory store + helpers
+└── utils/schema/signup.ts   # Shared Zod schema
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local setup
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Visit `http://localhost:3000/signup`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+No environment variables are required — there's no external database or API in this exercise.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+This is a self-contained Next.js app with no external dependencies, so it deploys cleanly to Vercel or Netlify as-is with zero configuration. Since the "database" is an in-memory array, any deployed instance would reset its data on each serverless cold start — fine for demoing the form flow, not meant for real persistence.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Developed by [Nfor Nde Nyambi](https://nde.ndetek.com)
